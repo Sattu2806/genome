@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Helixa — Medicine, at every scale
 
-## Getting Started
+A scroll-driven 3D site for a fictional precision-medicine company. One continuous descent from
+molecule to organ: every chapter pins a live 3D specimen, and as you scroll the model turns, cuts
+itself open and labels its parts in sync with the copy.
 
-First, run the development server:
+| Chapter | Scale | What the scroll does |
+| --- | --- | --- |
+| Genomics | 2 nm | Double helix turns; Cas9 slides down the strand, the edit site opens and is rewritten |
+| Cell biology | 20 µm | Iridescent membrane cuts open to reveal nucleus, mitochondria, ER and Golgi |
+| Immunology | 100 nm | Coronavirus-style virion; antibodies fly in and dock on its spikes |
+| Targeted delivery | 7.5 µm | Camera travels inside a blood vessel with red cells, a white cell and nanocarriers |
+| Cardiology | 12 cm | Anatomical beating heart, synced to a live ECG; a cross-section exposes the chambers |
+| Neurology | 15 cm | Brain turns lobe by lobe with highlighted regions and connectome impulses |
+
+After the specimens: a pinned horizontal process track, product cards, metrics, a CTA where the
+helix returns, and the footer.
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev -- --port 3300
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run build && npm start` for production.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it's built
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Next.js 16 + React 19**, Tailwind v4, **GSAP** (ScrollTrigger) and **Lenis** smooth scroll.
+- **react-three-fiber** with a single fixed canvas behind the HTML, post-processed with bloom,
+  ACES tone mapping, chromatic aberration and vignette. Resolution adapts to the GPU.
+- **No downloaded models.** Everything is generated in code:
+  - The heart and brain are signed distance fields (ellipsoids, tapered vessels, noise-carved gyri)
+    polygonised with marching cubes in a Web Worker (`src/workers/organs.worker.ts`), with normals,
+    ambient occlusion and anatomical region ids baked per vertex.
+  - DNA, cell, virus and bloodstream are procedural geometry and instancing.
+- **One shader patch** (`src/three/patch.ts`) extends Three's physical material with noise dissolve
+  transitions, baked AO, cross-section caps for clipped meshes, rim light, region highlighting and
+  neural pulses.
+- **One scroll store** (`src/lib/store.ts`) reports each section's enter / pin / exit progress.
+  The 3D models, hotspot labels, parts lists, HUD and ECG all read it, so the label on a model and
+  the row in the text always change together.
 
-## Learn More
+## Where things live
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/content/chapters.ts   copy, parts, stats and accent per chapter
+src/lib/store.ts          scroll phases and part progress
+src/three/                scene, models, shader patch, hotspots
+src/workers/              heart + brain sculpting
+src/components/           preloader, nav, HUD, chapter sections, process, platform, footer
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Helixa is a fictional company; product figures on the site are illustrative.
